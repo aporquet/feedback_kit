@@ -1,0 +1,15 @@
+name: feedback_kit_example
+description: Example app for feedback_kit
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.16.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  feedback_kit:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^3.0.0
