@@ -26,6 +26,7 @@ class DefaultDialogRenderer {
       context: context,
       barrierDismissible: request.barrierDismissible,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: _getBackgroundColor(request.style, config),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(config.borderRadius),
         ),
@@ -63,6 +64,17 @@ class DefaultDialogRenderer {
     );
 
     presenter.completeDialog(confirmed ?? false);
+  }
+
+  /// Background color for [style], or null to keep the theme's default
+  /// dialog surface. Only overrides when [DialogConfig.backgroundColors]
+  /// maps the style — so unconfigured dialogs are visually unchanged.
+  static Color? _getBackgroundColor(FeedbackStyle style, DialogConfig config) {
+    final configColors = config.backgroundColors;
+    if (configColors != null && configColors.containsKey(style)) {
+      return configColors[style];
+    }
+    return null;
   }
 
   static Color _getIconColor(
