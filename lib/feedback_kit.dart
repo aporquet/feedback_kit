@@ -77,6 +77,7 @@ library feedback_kit;
 
 // Types
 export 'src/types/feedback_style.dart';
+export 'src/types/feedback_queue.dart';
 
 // Snackbar
 export 'src/snackbar/snackbar_request.dart';
@@ -96,6 +97,13 @@ export 'src/dialog/dialog_config.dart';
 export 'src/dialog/i_dialog_presenter.dart';
 export 'src/dialog/dialog_presenter_mixin.dart';
 
+// Haptic
+export 'src/haptic/haptic_impact.dart';
+export 'src/haptic/haptic_request.dart';
+export 'src/haptic/haptic_config.dart';
+export 'src/haptic/i_haptic_presenter.dart';
+export 'src/haptic/haptic_presenter_mixin.dart';
+
 // Config (includes SnackbarBuilder, ToastBuilder, DialogBuilder typedefs)
 export 'src/config/feedback_config.dart';
 
@@ -107,3 +115,4 @@ export 'src/widgets/feedback_builder.dart';
 export 'src/widgets/default_snackbar_renderer.dart';
 export 'src/widgets/default_toast_renderer.dart';
 export 'src/widgets/default_dialog_renderer.dart';
+export 'src/widgets/default_haptic_renderer.dart';

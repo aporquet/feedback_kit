@@ -137,6 +137,7 @@ The UseCase doesn't know about snackbars. The ViewModel doesn't know about `Scaf
 | `SnackbarPresenterMixin` | `presentSnackbar(message, {style})` | Material snackbar, with queue |
 | `ToastPresenterMixin` | `presentToast(message, {style, position})` | Lightweight overlay toast, with queue |
 | `DialogPresenterMixin` | `presentDialog({title, ...})` | Confirmation dialog, returns `Future<bool>` |
+| `HapticPresenterMixin` | `presentHaptic({style})` | Native vibration — no UI, no `BuildContext` |
 
 Combine them freely on one ViewModel:
 
@@ -182,6 +183,11 @@ FeedbackScope(
     ),
     toastConfig: ToastConfig(defaultPosition: ToastPosition.bottom),
     dialogConfig: DialogConfig(borderRadius: 16.0),
+    hapticConfig: HapticConfig(
+      // physical pattern per style; set enabled: false to honor a
+      // "reduce haptics" user preference from one place.
+      impacts: {FeedbackStyle.success: HapticImpact.medium},
+    ),
   ),
   child: MaterialApp(...),
 )
@@ -199,6 +205,9 @@ FeedbackConfig(
   toastBuilder: (context, request, config) { /* your toast */ },
   dialogBuilder: (context, request, config) async {
     return await showCupertinoDialog<bool>(...) ?? false; // must return Future<bool>
+  },
+  hapticTrigger: (request, config) {
+    // custom vibration — no BuildContext (haptics are context-free)
   },
 )
 ```
