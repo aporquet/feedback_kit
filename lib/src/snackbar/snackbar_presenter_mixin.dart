@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../types/feedback_queue.dart';
 import '../types/feedback_style.dart';
 import 'i_snackbar_presenter.dart';
 import 'snackbar_request.dart';
@@ -47,13 +48,14 @@ import 'snackbar_request.dart';
 /// }
 /// ```
 mixin SnackbarPresenterMixin on ChangeNotifier implements ISnackbarPresenter {
-  final List<SnackbarRequest> _snackbarQueue = [];
+  late final FeedbackQueue<SnackbarRequest> _snackbarQueue =
+      FeedbackQueue(notifyListeners);
 
   @override
-  SnackbarRequest? get pendingSnackbar => _snackbarQueue.firstOrNull;
+  SnackbarRequest? get pendingSnackbar => _snackbarQueue.pending;
 
   @override
-  bool get hasSnackbarToShow => _snackbarQueue.isNotEmpty;
+  bool get hasSnackbarToShow => _snackbarQueue.hasPending;
 
   @override
   void presentSnackbar(
@@ -64,17 +66,9 @@ mixin SnackbarPresenterMixin on ChangeNotifier implements ISnackbarPresenter {
   }
 
   @override
-  void presentSnackbarRequest(SnackbarRequest request) {
-    _snackbarQueue.add(request);
-    notifyListeners();
-  }
+  void presentSnackbarRequest(SnackbarRequest request) =>
+      _snackbarQueue.add(request);
 
   @override
-  void clearSnackbar() {
-    if (_snackbarQueue.isEmpty) return;
-    _snackbarQueue.removeAt(0);
-    if (_snackbarQueue.isNotEmpty) {
-      notifyListeners();
-    }
-  }
+  void clearSnackbar() => _snackbarQueue.clear();
 }
