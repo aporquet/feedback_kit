@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../config/feedback_config.dart';
 import '../dialog/i_dialog_presenter.dart';
+import '../haptic/haptic_request.dart';
+import '../haptic/i_haptic_presenter.dart';
 import '../snackbar/i_snackbar_presenter.dart';
+import '../snackbar/snackbar_request.dart';
 import '../toast/i_toast_presenter.dart';
+import '../toast/toast_request.dart';
 import 'default_dialog_renderer.dart';
+import 'default_haptic_renderer.dart';
 import 'default_snackbar_renderer.dart';
 import 'default_toast_renderer.dart';
 import 'feedback_scope.dart';
@@ -16,6 +21,7 @@ import 'feedback_scope.dart';
 /// - [ISnackbarPresenter] for snackbars
 /// - [IToastPresenter] for toasts
 /// - [IDialogPresenter] for dialogs
+/// - [IHapticPresenter] for haptics
 ///
 /// **Before** (15+ lines of boilerplate per screen):
 /// ```dart
@@ -72,16 +78,28 @@ class FeedbackBuilder<T extends ChangeNotifier> extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
-        if (viewModel is ISnackbarPresenter) {
-          _handleSnackbar(context, viewModel as ISnackbarPresenter);
+        final vm = viewModel;
+
+        if (vm is ISnackbarPresenter) {
+          final p = vm as ISnackbarPresenter;
+          _playQueued<SnackbarRequest>(
+              context, p.pendingSnackbar, _showSnackbar, p.clearSnackbar);
         }
 
-        if (viewModel is IToastPresenter) {
-          _handleToast(context, viewModel as IToastPresenter);
+        if (vm is IToastPresenter) {
+          final p = vm as IToastPresenter;
+          _playQueued<ToastRequest>(
+              context, p.pendingToast, _showToast, p.clearToast);
         }
 
-        if (viewModel is IDialogPresenter) {
-          _handleDialog(context, viewModel as IDialogPresenter);
+        if (vm is IHapticPresenter) {
+          final p = vm as IHapticPresenter;
+          _playQueued<HapticRequest>(
+              context, p.pendingHaptic, _playHaptic, p.clearHaptic);
+        }
+
+        if (vm is IDialogPresenter) {
+          _handleDialog(context, vm as IDialogPresenter);
         }
 
         return builder(context);
@@ -89,46 +107,66 @@ class FeedbackBuilder<T extends ChangeNotifier> extends StatelessWidget {
     );
   }
 
-  void _handleSnackbar(BuildContext context, ISnackbarPresenter presenter) {
-    final request = presenter.pendingSnackbar;
+  /// Shared post-frame playback for the queue-based feedbacks.
+  ///
+  /// Resolves the effective config, plays the pending [request] via [play]
+  /// after the current frame, then [clear]s it. Snackbar, toast and haptic
+  /// all differ only in [play] — the surrounding lifecycle lives here once.
+  void _playQueued<R>(
+    BuildContext context,
+    R? request,
+    void Function(BuildContext context, R request, FeedbackConfig config) play,
+    VoidCallback clear,
+  ) {
     if (request == null) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
-
-      final effectiveConfig = config ?? FeedbackScope.of(context);
-      final snackbarConfig = effectiveConfig.snackbarConfig;
-
-      final customBuilder = effectiveConfig.snackbarBuilder;
-      if (customBuilder != null) {
-        customBuilder(context, request, snackbarConfig);
-      } else {
-        DefaultSnackbarRenderer.show(context, request, snackbarConfig);
-      }
-
-      presenter.clearSnackbar();
+      play(context, request, config ?? FeedbackScope.of(context));
+      clear();
     });
   }
 
-  void _handleToast(BuildContext context, IToastPresenter presenter) {
-    final request = presenter.pendingToast;
-    if (request == null) return;
+  void _showSnackbar(
+    BuildContext context,
+    SnackbarRequest request,
+    FeedbackConfig config,
+  ) {
+    final snackbarConfig = config.snackbarConfig;
+    final customBuilder = config.snackbarBuilder;
+    if (customBuilder != null) {
+      customBuilder(context, request, snackbarConfig);
+    } else {
+      DefaultSnackbarRenderer.show(context, request, snackbarConfig);
+    }
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted) return;
+  void _showToast(
+    BuildContext context,
+    ToastRequest request,
+    FeedbackConfig config,
+  ) {
+    final toastConfig = config.toastConfig;
+    final customBuilder = config.toastBuilder;
+    if (customBuilder != null) {
+      customBuilder(context, request, toastConfig);
+    } else {
+      DefaultToastRenderer.show(context, request, toastConfig);
+    }
+  }
 
-      final effectiveConfig = config ?? FeedbackScope.of(context);
-      final toastConfig = effectiveConfig.toastConfig;
-
-      final customBuilder = effectiveConfig.toastBuilder;
-      if (customBuilder != null) {
-        customBuilder(context, request, toastConfig);
-      } else {
-        DefaultToastRenderer.show(context, request, toastConfig);
-      }
-
-      presenter.clearToast();
-    });
+  void _playHaptic(
+    BuildContext context,
+    HapticRequest request,
+    FeedbackConfig config,
+  ) {
+    final hapticConfig = config.hapticConfig;
+    final customTrigger = config.hapticTrigger;
+    if (customTrigger != null) {
+      customTrigger(request, hapticConfig);
+    } else {
+      DefaultHapticRenderer.trigger(request, hapticConfig);
+    }
   }
 
   void _handleDialog(BuildContext context, IDialogPresenter presenter) {

@@ -1,3 +1,8 @@
+## 0.2.0
+
+- Haptic support with `HapticPresenterMixin` and `HapticConfig` (context-free vibration, keyed by `FeedbackStyle`)
+- `HapticTrigger` for custom haptic playback, `HapticConfig.enabled` to disable globally
+
 ## 0.1.0
 
 - Initial release

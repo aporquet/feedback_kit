@@ -92,7 +92,11 @@ class DeleteItemUseCase {
 // ---------------------------------------------------------------------------
 
 class HomeViewModel extends ChangeNotifier
-    with SnackbarPresenterMixin, ToastPresenterMixin, DialogPresenterMixin
+    with
+        SnackbarPresenterMixin,
+        ToastPresenterMixin,
+        DialogPresenterMixin,
+        HapticPresenterMixin
     implements ISaveItemPresenter, IDeleteItemPresenter {
   late final _saveUseCase = SaveItemUseCase(this);
   late final _deleteUseCase = DeleteItemUseCase(this);
@@ -108,6 +112,7 @@ class HomeViewModel extends ChangeNotifier
   @override
   void presentSaveSuccess(String itemName) {
     presentSnackbar('$itemName sauvegardé!', style: FeedbackStyle.success);
+    presentHaptic(style: FeedbackStyle.success); // reinforce the snackbar
   }
 
   @override
@@ -168,6 +173,10 @@ class HomeViewModel extends ChangeNotifier
       presentSnackbar('Confirmed!', style: FeedbackStyle.success);
     }
   }
+
+  void triggerSuccessHaptic() => presentHaptic(style: FeedbackStyle.success);
+
+  void triggerErrorHaptic() => presentHaptic(style: FeedbackStyle.error);
 }
 
 // ---------------------------------------------------------------------------
@@ -244,6 +253,19 @@ class _HomePageState extends State<HomePage> {
             ElevatedButton(
               onPressed: _viewModel.showConfirmDialog,
               child: const Text('Confirm Dialog'),
+            ),
+            const SizedBox(height: 24),
+            const Text('Haptics (feel on a real device)',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: _viewModel.triggerSuccessHaptic,
+              child: const Text('Success Haptic (medium)'),
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: _viewModel.triggerErrorHaptic,
+              child: const Text('Error Haptic (heavy)'),
             ),
           ],
         ),

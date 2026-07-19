@@ -1,6 +1,6 @@
 name: feedback_kit
 description: A Flutter library for managing UI feedback (snackbars, toasts, dialogs) with Clean Architecture support.
-version: 0.1.0
+version: 0.2.0
 homepage: https://github.com/aporquet/feedback_kit
 repository: https://github.com/aporquet/feedback_kit
 
