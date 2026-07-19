@@ -10,3 +10,19 @@ pubspec.lock
 .claude/
 coverage/
 doc/api/
+
+# Example app: generated platform scaffolding — regenerate locally with
+# `cd example && flutter create .`. Only lib/ and pubspec.yaml are tracked.
+/example/android/
+/example/ios/
+/example/macos/
+/example/linux/
+/example/windows/
+/example/web/
+/example/.metadata
+/example/.flutter-plugins
+/example/.flutter-plugins-dependencies
+/example/.gitignore
+/example/README.md
+/example/analysis_options.yaml
+/example/test/
