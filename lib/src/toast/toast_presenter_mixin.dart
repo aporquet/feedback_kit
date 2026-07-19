@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../types/feedback_queue.dart';
 import '../types/feedback_style.dart';
 import 'i_toast_presenter.dart';
 import 'toast_request.dart';
@@ -47,13 +48,14 @@ import 'toast_request.dart';
 /// }
 /// ```
 mixin ToastPresenterMixin on ChangeNotifier implements IToastPresenter {
-  final List<ToastRequest> _toastQueue = [];
+  late final FeedbackQueue<ToastRequest> _toastQueue =
+      FeedbackQueue(notifyListeners);
 
   @override
-  ToastRequest? get pendingToast => _toastQueue.firstOrNull;
+  ToastRequest? get pendingToast => _toastQueue.pending;
 
   @override
-  bool get hasToastToShow => _toastQueue.isNotEmpty;
+  bool get hasToastToShow => _toastQueue.hasPending;
 
   @override
   void presentToast(
@@ -69,17 +71,8 @@ mixin ToastPresenterMixin on ChangeNotifier implements IToastPresenter {
   }
 
   @override
-  void presentToastRequest(ToastRequest request) {
-    _toastQueue.add(request);
-    notifyListeners();
-  }
+  void presentToastRequest(ToastRequest request) => _toastQueue.add(request);
 
   @override
-  void clearToast() {
-    if (_toastQueue.isEmpty) return;
-    _toastQueue.removeAt(0);
-    if (_toastQueue.isNotEmpty) {
-      notifyListeners();
-    }
-  }
+  void clearToast() => _toastQueue.clear();
 }

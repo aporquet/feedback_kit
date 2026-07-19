@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../types/feedback_style.dart';
+import '../types/map_hash.dart';
 
 /// Configuration for dialog display.
 ///
@@ -88,9 +89,9 @@ class DialogConfig {
         other.contentPadding == contentPadding &&
         other.actionsPadding == actionsPadding &&
         other.showIcon == showIcon &&
-        other.icons == icons &&
-        other.backgroundColors == backgroundColors &&
-        other.textColors == textColors;
+        mapEquals(other.icons, icons) &&
+        mapEquals(other.backgroundColors, backgroundColors) &&
+        mapEquals(other.textColors, textColors);
   }
 
   @override
@@ -100,8 +101,8 @@ class DialogConfig {
         contentPadding,
         actionsPadding,
         showIcon,
-        icons,
-        backgroundColors,
-        textColors,
+        mapContentHash(icons),
+        mapContentHash(backgroundColors),
+        mapContentHash(textColors),
       );
 }
