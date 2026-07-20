@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../types/feedback_style.dart';
+import '../types/map_hash.dart';
 import 'toast_request.dart';
 
 /// Configuration for toast display.
@@ -78,8 +79,8 @@ class ToastConfig {
         other.padding == padding &&
         other.margin == margin &&
         other.backgroundOpacity == backgroundOpacity &&
-        other.backgroundColors == backgroundColors &&
-        other.textColors == textColors;
+        mapEquals(other.backgroundColors, backgroundColors) &&
+        mapEquals(other.textColors, textColors);
   }
 
   @override
@@ -90,7 +91,7 @@ class ToastConfig {
         padding,
         margin,
         backgroundOpacity,
-        backgroundColors,
-        textColors,
+        mapContentHash(backgroundColors),
+        mapContentHash(textColors),
       );
 }

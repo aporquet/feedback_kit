@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../types/feedback_style.dart';
+import '../types/map_hash.dart';
 
 /// Configuration for snackbar display.
 ///
@@ -98,9 +99,9 @@ class SnackbarConfig {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is SnackbarConfig &&
-        other.backgroundColors == backgroundColors &&
-        other.textColors == textColors &&
-        other.icons == icons &&
+        mapEquals(other.backgroundColors, backgroundColors) &&
+        mapEquals(other.textColors, textColors) &&
+        mapEquals(other.icons, icons) &&
         other.defaultDuration == defaultDuration &&
         other.behavior == behavior &&
         other.margin == margin &&
@@ -112,9 +113,9 @@ class SnackbarConfig {
   @override
   int get hashCode {
     return Object.hash(
-      backgroundColors,
-      textColors,
-      icons,
+      mapContentHash(backgroundColors),
+      mapContentHash(textColors),
+      mapContentHash(icons),
       defaultDuration,
       behavior,
       margin,
